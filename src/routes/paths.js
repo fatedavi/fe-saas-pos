@@ -35,4 +35,9 @@ export const paths = {
     cart: (slug = ':slug') => `/m/${slug}/cart`,
     orderStatus: (slug = ':slug', orderId = ':orderId') => `/m/${slug}/pesanan/${orderId}`,
   },
+  preview: {
+    root: '/preview/tampilan',
+    theme: (layout = ':layout', theme = ':theme') => `/preview/tampilan/${layout}/${theme}`,
+    byFile: (filePath = '*') => `/preview/tampilan/by-file/${String(filePath).replace(/^\/+/, '')}`,
+  },
 }

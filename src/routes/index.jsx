@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import AuthLayout from '@/components/layout/AuthLayout'
 import CashierLayout from '@/components/layout/CashierLayout'
 import CustomerLayout from '@/components/layout/CustomerLayout'
@@ -20,6 +20,9 @@ import { CartPage, MenuPage, OrderStatusPage, TapPage } from '@/features/custome
 import { ForbiddenPage, NotFoundPage } from '@/features/errors/pages'
 import PlatformLandingPage from '@/features/public/pages/PlatformLandingPage'
 import RegisterPage from '@/features/public/pages/RegisterPage'
+import MenuThemePreviewPage from '@/features/appearance/pages/MenuThemePreviewPage'
+import ThemeSettingPage from '@/features/appearance/pages/ThemeSettingPage'
+import { APPEARANCE_COMBINATIONS } from '@/features/appearance/themes/catalog'
 import { GuestOnly, RequireAuth, RequireRole } from '@/routes/guards'
 
 function Wip({ title }) {
@@ -34,6 +37,11 @@ function Wip({ title }) {
 
 const PlatformLayout = () => <SidebarLayout nav={platformNav} areaLabel="Admin Platform" brandSubtitle="Panel Platform" showOutlet={false} />
 const AppLayout = () => <SidebarLayout nav={appNav} areaLabel="Backoffice Merchant" brandSubtitle="Backoffice Portal" />
+
+const previewThemeRoutes = APPEARANCE_COMBINATIONS.map((combo) => ({
+  path: combo.previewPath,
+  element: <MenuThemePreviewPage fixedConfig={{ layout: combo.layout, theme: combo.theme, templateId: combo.id, name: combo.name, filePath: combo.filePath }} />,
+}))
 
 export const router = createBrowserRouter([
   {
@@ -66,6 +74,9 @@ export const router = createBrowserRouter([
       { path: 'pesanan/:orderId', element: <OrderStatusPage /> },
     ],
   },
+  { path: '/preview/tampilan', element: <Navigate to="/preview/tampilan/layout-a/warm-amber" replace /> },
+  ...previewThemeRoutes,
+  { path: '/preview/tampilan/by-file/*', element: <MenuThemePreviewPage /> },
   {
     element: <RequireAuth />,
     children: [
@@ -100,7 +111,7 @@ export const router = createBrowserRouter([
               { path: 'produk/:productId/edit', element: <ProductFormPage mode="edit" /> },
               { path: 'inventory/item', element: <Wip title="Inventory / Item" /> },
               { path: 'inventory/stock-movement', element: <Wip title="Inventory / Stock Movement" /> },
-              { path: 'tampilan/theme', element: <Wip title="Tampilan / Theme" /> },
+              { path: 'tampilan/theme', element: <ThemeSettingPage /> },
               { path: 'tampilan/asset', element: <Wip title="Tampilan / Asset" /> },
               { path: 'loyalty', element: <Wip title="Loyalty" /> },
               { path: 'pengguna-role', element: <Wip title="Pengguna dan Role" /> },

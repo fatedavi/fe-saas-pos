@@ -1,12 +1,16 @@
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Icon from '@/components/ui/Icon'
 import PlaceholderPage from '@/components/ui/PlaceholderPage'
 import { useToast } from '@/components/feedback/ToastProvider'
+import { api } from '@/lib/api'
 import { formatRupiah } from '@/lib/format'
 import { paths } from '@/routes/paths'
+import MenuThemeRenderer, { DEFAULT_MENU, DEFAULT_MERCHANT } from '@/features/appearance/components/MenuThemeRenderer'
+import { resolveAppearanceConfig } from '@/features/appearance/themes/catalog'
 
 const sampleMenu = [
   { name: 'Kopi Susu Aren', category: 'Kopi', price: 25000 },
@@ -77,41 +81,64 @@ export function TapPage() {
   )
 }
 
+function pickData(res) {
+  return res?.data ?? res ?? {}
+}
+
 export function MenuPage() {
   const { slug } = useParams()
+  const [params] = useSearchParams()
   const merchantSlug = slug || 'ruang-tenang'
+  const [appearance, setAppearance] = useState(null)
+  const [merchant, setMerchant] = useState({ ...DEFAULT_MERCHANT, slug: merchantSlug, name: merchantSlug.replace(/-/g, ' ') })
+  const [menu, setMenu] = useState(DEFAULT_MENU)
+
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      const queryConfig = {
+        layout: params.get('layout') || undefined,
+        theme: params.get('theme') || undefined,
+        filePath: params.get('filePath') || params.get('file_path') || undefined,
+        templateId: params.get('templateId') || params.get('template_id') || undefined,
+      }
+
+      const [appearanceRes, merchantRes, menuRes] = await Promise.allSettled([
+        api.get(`/public/merchants/${merchantSlug}/appearance`),
+        api.get(`/public/merchants/${merchantSlug}`),
+        api.get(`/public/merchants/${merchantSlug}/menu`),
+      ])
+
+      if (!alive) return
+
+      const appearancePayload = appearanceRes.status === 'fulfilled' ? pickData(appearanceRes.value) : queryConfig
+      setAppearance(resolveAppearanceConfig({ ...queryConfig, ...appearancePayload }))
+
+      if (merchantRes.status === 'fulfilled') {
+        const m = pickData(merchantRes.value)
+        setMerchant((prev) => ({ ...prev, ...m, name: m.name ?? prev.name, slug: m.slug ?? merchantSlug }))
+      }
+
+      if (menuRes.status === 'fulfilled') {
+        const payload = menuRes.value
+        const items = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : payload?.data?.items
+        if (Array.isArray(items) && items.length) setMenu(items)
+      }
+    }
+    load()
+    return () => { alive = false }
+  }, [merchantSlug, params])
+
+  const config = resolveAppearanceConfig(appearance || { layout: params.get('layout'), theme: params.get('theme'), filePath: params.get('filePath') })
 
   return (
-    <div className="animate-fade-up">
-      <div className="flex items-end justify-between gap-2">
-        <div>
-          <p className="text-label-sm font-bold uppercase tracking-wider text-primary">Menu digital</p>
-          <h1 className="mt-1 text-headline-md">Pilih menu favoritmu</h1>
-        </div>
-        <Badge tone="primary">3 item</Badge>
+    <div className="animate-fade-up -mx-4 -mt-5">
+      <MenuThemeRenderer config={config} merchant={merchant} menu={menu} options={{ showCover: true, showBestseller: true }} />
+      <div className="px-4 pb-2 pt-3">
+        <Button as={Link} to={paths.customer.cart(merchantSlug)} size="lg" icon="shopping_bag" className="w-full">
+          Lihat keranjang
+        </Button>
       </div>
-
-      <div className="mt-4 flex flex-col gap-3">
-        {sampleMenu.map((item) => (
-          <div key={item.name} className="flex items-center gap-3 rounded-3xl bg-surface-container-lowest p-3 shadow-soft ring-1 ring-outline-variant/30">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-container text-primary">
-              <Icon name={item.category === 'Makanan' ? 'bakery_dining' : 'local_cafe'} className="text-[26px]" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-label-md font-bold">{item.name}</p>
-              <p className="text-body-sm text-[12px] text-on-surface-variant">{item.category}</p>
-              <p className="mt-1 text-label-md font-bold text-primary">{formatRupiah(item.price)}</p>
-            </div>
-            <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-container text-on-primary-container" aria-label={`Tambah ${item.name}`}>
-              <Icon name="add" className="text-[20px]" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <Button as={Link} to={paths.customer.cart(merchantSlug)} size="lg" icon="shopping_bag" className="mt-5 w-full">
-        Lihat keranjang
-      </Button>
     </div>
   )
 }
