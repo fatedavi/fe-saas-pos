@@ -22,8 +22,8 @@ export default function PublicLayout() {
             <Button as={Link} to={paths.login} variant="ghost" size="sm">
               Masuk
             </Button>
-            <Button as={Link} to={paths.register} size="sm" className="hidden sm:inline-flex">
-              Coba Gratis
+            <Button as={Link} to={paths.login} size="sm" className="hidden sm:inline-flex">
+              Daftar
             </Button>
           </div>
         </div>
@@ -37,7 +37,7 @@ export default function PublicLayout() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 md:flex-row md:items-center md:justify-between md:px-6">
           <Brand subtitle="Platform SaaS Restoran" />
           <p className="text-body-sm text-on-surface-variant">
-            © {new Date().getFullYear()} SantaiPOS. Frontend scaffold.
+            © {new Date().getFullYear()} Kasora POS.
           </p>
         </div>
       </footer>

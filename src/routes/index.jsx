@@ -34,8 +34,8 @@ function Wip({ title }) {
   )
 }
 
-const PlatformLayout = () => <SidebarLayout nav={platformNav} areaLabel="Admin Platform" brandSubtitle="Panel Platform" showOutlet={false} />
-const AppLayout = () => <SidebarLayout nav={appNav} areaLabel="Backoffice Merchant" brandSubtitle="Backoffice Portal" />
+const PlatformLayout = () => <SidebarLayout nav={platformNav} areaLabel="Panel Platform" brandSubtitle="Panel Platform" showOutlet={false} />
+const AppLayout = () => <SidebarLayout nav={appNav} areaLabel="Panel Merchant" brandSubtitle="Panel Merchant" showOutlet={false} />
 
 const previewThemeRoutes = APPEARANCE_COMBINATIONS.map((combo) => ({
   path: combo.previewPath,
@@ -49,6 +49,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <PlatformLandingPage /> },
     ],
   },
+  { path: '/daftar', element: <Navigate to="/login" replace /> },
   {
     element: <GuestOnly />,
     children: [
@@ -56,7 +57,6 @@ export const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           { path: 'login', element: <LoginPage /> },
-          { path: 'daftar', element: <LoginPage initialMode="register" /> },
           { path: 'lupa-password', element: <ForgotPasswordPage /> },
           { path: 'reset-password', element: <ResetPasswordPage /> },
         ],

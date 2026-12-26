@@ -77,9 +77,9 @@ function Group({ group, onNavigate }) {
 
 export default function SidebarLayout({
   nav,
-  areaLabel = "Admin",
-  brandSubtitle = "Backoffice Portal",
-  showOutlet = true,
+  areaLabel = "Panel",
+  brandSubtitle = "Kasora POS",
+  showOutlet = false,
 }) {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -142,10 +142,10 @@ export default function SidebarLayout({
               </div>
               <div className="flex min-w-0 flex-col">
                 <span className="truncate text-title-md leading-tight text-inverse-on-surface">
-                  {user?.name || "Ahmad Fauzi"}
+                  {user?.name || ""}
                 </span>
                 <span className="truncate text-label-sm text-outline-variant">
-                  {ROLE_LABELS[user?.role] || "Super Admin"}
+                  {ROLE_LABELS[user?.role] || ""}
                 </span>
               </div>
             </div>
@@ -183,30 +183,6 @@ export default function SidebarLayout({
               {currentLabel}
             </span>
           </div>
-
-          {/* <div className="flex items-center gap-space-md sm:gap-space-lg">
-            {showOutlet && (
-              <div className="hidden items-center gap-space-sm rounded-lg bg-surface-container-low px-space-md py-space-xs md:flex">
-                <Icon name="store" className="text-[18px] text-secondary" />
-                <span className="text-label-sm font-bold text-on-surface-variant">Outlet:</span>
-                <button type="button" className="flex items-center gap-space-xs text-title-md text-on-surface transition-colors hover:text-primary">
-                  <span>Kopi Ruang Tenang - Senopati</span>
-                  <Icon name="arrow_drop_down" className="text-[16px]" />
-                </button>
-              </div>
-            )}
-            <div className="flex items-center gap-space-sm">
-              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">
-                <Icon name="notifications" className="text-[20px]" />
-              </button>
-              <button type="button" className="hidden h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface sm:flex">
-                <Icon name="help" className="text-[20px]" />
-              </button>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                <Icon name="person" className="text-[18px] text-on-primary" />
-              </div>
-            </div>
-          </div> */}
         </header>
 
         <main className="w-full bg-surface px-margin pb-margin-desktop pt-16 md:px-margin-desktop">

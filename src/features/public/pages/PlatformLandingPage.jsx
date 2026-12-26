@@ -44,11 +44,11 @@ export default function PlatformLandingPage() {
               {env.appName} menggabungkan halaman NFC, menu digital, pesanan dari meja, kasir, dan laporan dalam satu platform yang bisa diatur sendiri oleh pemilik cafe.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button as={Link} to={paths.register} size="lg" iconRight="arrow_forward">
-                Mulai onboarding
+              <Button as={Link} to={paths.login} size="lg" iconRight="arrow_forward">
+                Masuk &amp; Daftar
               </Button>
-              <Button as={Link} to={paths.login} variant="outline" size="lg" icon="login">
-                Coba akun demo
+              <Button as="a" href="#alur" variant="outline" size="lg" icon="play_arrow">
+                Lihat cara kerja
               </Button>
             </div>
 
@@ -75,8 +75,8 @@ export default function PlatformLandingPage() {
                   <div className="-mt-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-container-lowest text-primary shadow-medium ring-4 ring-surface">
                     <Icon name="local_cafe" className="text-[30px]" />
                   </div>
-                  <h2 className="mt-3 text-headline-sm">Ruang Tenang</h2>
-                  <p className="text-body-sm text-on-surface-variant">Kopi & ruang kerja, Jakarta Selatan</p>
+                  <h2 className="mt-3 text-headline-sm">Kedai Anda</h2>
+                  <p className="text-body-sm text-on-surface-variant">Cafe &amp; resto, kelola lebih rapi</p>
                   <div className="mt-4 flex flex-col gap-2">
                     <div className="flex items-center gap-2 rounded-xl bg-primary-container px-3 py-2.5 text-on-primary-container">
                       <Icon name="star" className="text-[19px]" filled />
@@ -174,7 +174,7 @@ export default function PlatformLandingPage() {
               </p>
               <Button
                 as={Link}
-                to={paths.register}
+                to={paths.login}
                 variant={plan.featured ? 'primary' : 'outline'}
                 className="mt-6 w-full"
                 size="sm"
@@ -192,7 +192,7 @@ export default function PlatformLandingPage() {
             <h2 className="text-headline-lg">Siap membawa cafe kamu online?</h2>
             <p className="mt-1 text-body-md">Onboarding kurang dari satu jam, setup gratis.</p>
           </div>
-          <Button as={Link} to={paths.register} variant="dark" size="lg" iconRight="arrow_forward">
+          <Button as={Link} to={paths.login} variant="dark" size="lg" iconRight="arrow_forward">
             Daftarkan cafe
           </Button>
         </div>

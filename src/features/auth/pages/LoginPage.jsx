@@ -13,22 +13,22 @@ const INPUT_CLASS = 'w-full h-10 px-3 rounded-lg bg-white border border-[#E2DACD
 const LABEL_CLASS = 'block font-label-md text-label-md text-[#16202E] mb-1.5'
 const PRIMARY_BTN = 'w-full h-11 rounded-lg bg-[#F2A93B] text-[#16202E] font-title-md text-title-md hover:bg-[#e59b2d] active:bg-[#F2A93B] transition-colors flex items-center justify-center shadow-sm cursor-pointer'
 
-function PasswordField({ id, label, placeholder, value, onChange, show, onToggle, autoComplete = 'current-password', invalid = false }) {
+function PasswordField({ id, label, placeholder, value, onChange, show, onToggle, name = 'password', autoComplete = 'current-password', error = '' }) {
   return (
     <div>
       <label className={LABEL_CLASS} htmlFor={id}>{label}</label>
       <div className="relative">
         <input
           id={id}
-          name={id}
+          name={name}
           type={show ? 'text' : 'password'}
           required
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           autoComplete={autoComplete}
-          aria-invalid={invalid}
-          className={`${INPUT_CLASS} pl-3 pr-10 ${invalid ? 'border-[#ba1a1a] focus:ring-[#ba1a1a]/30 focus:border-[#ba1a1a]' : ''}`}
+          aria-invalid={Boolean(error)}
+          className={`${INPUT_CLASS} pl-3 pr-10 ${error ? 'border-[#BA1A1A] focus:ring-[#BA1A1A]/30 focus:border-[#BA1A1A]' : ''}`}
         />
         <button
           type="button"
@@ -39,6 +39,7 @@ function PasswordField({ id, label, placeholder, value, onChange, show, onToggle
           <Icon name={show ? 'visibility_off' : 'visibility'} className="text-[18px]" />
         </button>
       </div>
+      {error ? <p className="mt-1 text-[12px] leading-4 text-[#BA1A1A]">{error}</p> : null}
     </div>
   )
 }
@@ -60,7 +61,8 @@ export default function LoginPage({ initialMode = 'login' }) {
   const [register, setRegister] = useState({ name: '', outlet: '', email: '', password: '', confirmPassword: '' })
   const [showRegisterPassword, setShowRegisterPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [registerError, setRegisterError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [confirmError, setConfirmError] = useState('')
   const [registerLoading, setRegisterLoading] = useState(false)
 
   const redirect = new URLSearchParams(location.search).get('redirect')
@@ -68,13 +70,13 @@ export default function LoginPage({ initialMode = 'login' }) {
   useEffect(() => {
     setIsRegisterMode(initialMode === 'register')
     setError('')
-    setRegisterError('')
   }, [initialMode])
 
   const setAuthMode = (next) => {
     if (next === isRegisterMode) return
     setError('')
-    setRegisterError('')
+    setPasswordError('')
+    setConfirmError('')
     setIsRegisterMode(next)
   }
 
@@ -95,14 +97,15 @@ export default function LoginPage({ initialMode = 'login' }) {
 
   const handleRegister = async (event) => {
     event.preventDefault()
-    setRegisterError('')
+    setPasswordError('')
+    setConfirmError('')
 
     if (register.password.length < 8) {
-      setRegisterError('Kata sandi minimal 8 karakter.')
+      setPasswordError('Kata sandi minimal 8 karakter.')
       return
     }
-    if (register.confirmPassword !== register.password) {
-      setRegisterError('Konfirmasi kata sandi tidak sesuai.')
+    if (register.password !== register.confirmPassword) {
+      setConfirmError('Konfirmasi kata sandi tidak cocok.')
       return
     }
 
@@ -119,13 +122,11 @@ export default function LoginPage({ initialMode = 'login' }) {
     <div className="w-full max-w-5xl mx-auto">
       <div className="relative w-full min-h-[620px] rounded-xl border border-[#E2DACD] bg-white shadow-sm overflow-hidden flex flex-col md:flex-row">
         {/* Header brand mobile */}
-        <div className="flex md:hidden items-center justify-center px-6 py-4 border-b border-[#E2DACD] bg-[#FAF7F2]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#F2A93B] flex items-center justify-center text-[#16202E] shadow-sm">
-              <Icon name="local_cafe" className="text-[20px]" />
-            </div>
-            <span className="font-headline-sm text-headline-sm text-[#16202E] tracking-tight font-bold">Kasora POS</span>
+        <div className="flex md:hidden items-center gap-2.5 px-6 py-4 border-b border-[#E2DACD] bg-[#FAF7F2]">
+          <div className="w-9 h-9 rounded-lg bg-[#F2A93B] flex items-center justify-center text-[#16202E] shadow-sm">
+            <Icon name="local_cafe" className="text-[20px]" />
           </div>
+          <span className="font-headline-sm text-headline-sm text-[#16202E] tracking-tight font-bold">Kasora POS</span>
         </div>
 
         {/* Sisi Kiri: Form Register (tampil mobile saat mode daftar, selalu tersedia di desktop) */}
@@ -153,32 +154,28 @@ export default function LoginPage({ initialMode = 'login' }) {
               </div>
               <PasswordField
                 id="register-password"
+                name="password"
                 label="Kata sandi"
                 placeholder="Minimal 8 karakter"
+                autoComplete="new-password"
                 value={register.password}
-                onChange={(e) => setRegister({ ...register, password: e.target.value })}
+                onChange={(e) => { setRegister({ ...register, password: e.target.value }); setPasswordError(''); setConfirmError('') }}
                 show={showRegisterPassword}
                 onToggle={() => setShowRegisterPassword((v) => !v)}
-                autoComplete="new-password"
-                invalid={Boolean(registerError)}
+                error={passwordError}
               />
               <PasswordField
                 id="register-confirm-password"
+                name="confirmPassword"
                 label="Ulangi kata sandi"
                 placeholder="Ketik ulang kata sandi"
+                autoComplete="new-password"
                 value={register.confirmPassword}
-                onChange={(e) => setRegister({ ...register, confirmPassword: e.target.value })}
+                onChange={(e) => { setRegister({ ...register, confirmPassword: e.target.value }); setConfirmError('') }}
                 show={showConfirmPassword}
                 onToggle={() => setShowConfirmPassword((v) => !v)}
-                autoComplete="new-password"
-                invalid={Boolean(registerError)}
+                error={confirmError}
               />
-              {registerError ? (
-                <div className="flex items-start gap-2 rounded-lg border border-error/15 bg-error-container px-3 py-2.5 text-on-error-container">
-                  <Icon name="error" className="mt-0.5 text-[16px]" />
-                  <span className="text-[12px] leading-5">{registerError}</span>
-                </div>
-              ) : null}
               <button type="submit" disabled={registerLoading} className={`${PRIMARY_BTN} mt-2 disabled:opacity-60`}>
                 {registerLoading ? 'Mengirim...' : 'Daftar Sekarang'}
               </button>
@@ -258,7 +255,7 @@ export default function LoginPage({ initialMode = 'login' }) {
               </h1>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#E2DACD] text-[#514535] shadow-sm">
                 <Icon name="storefront" className="text-[#17756D] text-[16px]" />
-                <span className="font-label-md text-label-md text-[#16202E]">Satu pintu untuk tim platform &amp; merchant</span>
+                <span className="font-label-md text-label-md text-[#16202E]">Satu pintu untuk platform &amp; merchant</span>
               </div>
             </div>
           </div>
@@ -275,7 +272,7 @@ export default function LoginPage({ initialMode = 'login' }) {
           {/* Bawah: Ajakan Dinamis */}
           <div className="flex items-center justify-between gap-4 pt-2 border-t border-[#E2DACD]/70">
             <p className="font-body-md text-body-md text-[#514535]">
-              {isRegisterMode ? 'Sudah memiliki akun?' : 'Baru pertama kali menggunakan Kasora POS?'}
+              {isRegisterMode ? 'Sudah memiliki akun outlet?' : 'Baru pertama kali menggunakan Kasora POS?'}
             </p>
             <button
               type="button"
