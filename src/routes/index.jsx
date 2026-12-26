@@ -19,7 +19,6 @@ import PosPage from '@/features/cashier/PosPage'
 import { CartPage, MenuPage, OrderStatusPage, TapPage } from '@/features/customer/pages'
 import { ForbiddenPage, NotFoundPage } from '@/features/errors/pages'
 import PlatformLandingPage from '@/features/public/pages/PlatformLandingPage'
-import RegisterPage from '@/features/public/pages/RegisterPage'
 import MenuThemePreviewPage from '@/features/appearance/pages/MenuThemePreviewPage'
 import ThemeSettingPage from '@/features/appearance/pages/ThemeSettingPage'
 import { APPEARANCE_COMBINATIONS } from '@/features/appearance/themes/catalog'
@@ -48,7 +47,6 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { path: '/', element: <PlatformLandingPage /> },
-      { path: 'daftar', element: <RegisterPage /> },
     ],
   },
   {
@@ -58,6 +56,7 @@ export const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           { path: 'login', element: <LoginPage /> },
+          { path: 'daftar', element: <LoginPage initialMode="register" /> },
           { path: 'lupa-password', element: <ForgotPasswordPage /> },
           { path: 'reset-password', element: <ResetPasswordPage /> },
         ],
